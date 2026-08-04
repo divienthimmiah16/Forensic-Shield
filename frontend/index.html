@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AegisGuard | Security Observability & Compliance Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b0f19;
+            color: #f3f4f6;
+        }
+        
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .glass-card {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glow-cyan {
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.2);
+        }
+        
+        .glow-red {
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
+        }
+
+        /* Graph Node Animations & Line connectors */
+        .node-connector {
+            position: absolute;
+            width: 2px;
+            background: linear-gradient(180deg, #3b82f6 0%, #10b981 100%);
+            z-index: 0;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-[#0b0f19] text-slate-100">
+
+    <!-- Header -->
+    <header class="glass-card sticky top-0 z-50 border-b border-slate-800 px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+            <div class="p-2 bg-cyan-500/10 rounded-lg border border-cyan-500/30 text-cyan-400">
+                <i data-lucide="shield-check" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-wide text-white flex items-center gap-2">
+                    AEGIS<span class="text-cyan-400">GUARD</span>
+                    <span class="text-xs px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 font-mono">v1.0.0</span>
+                </h1>
+                <p class="text-xs text-slate-400">Cloud Security Observability & DevSecOps Compliance Platform</p>
+            </div>
+        </div>
+
+        <div class="flex items-center space-x-4">
+            <div class="flex items-center space-x-2 text-xs font-mono px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="text-slate-300">Backend Connected</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Left Column: Controls & Target Scope -->
+        <div class="lg:col-span-1 space-y-6">
+            <!-- Scope Setup Panel -->
+            <div class="glass-card rounded-xl p-5 border border-slate-800 shadow-xl">
+                <h2 class="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <i data-lucide="target" class="w-4 h-4 text-cyan-400"></i> Target Scope Definition
+                </h2>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Target Endpoint or OpenAPI Spec</label>
+                        <input id="targetInput" type="text" value="https://api.aegisguard.internal/v1/spec.json" 
+                            class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-cyan-300 focus:outline-none focus:border-cyan-500 transition"/>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Tenant Organization ID</label>
+                        <input id="tenantInput" type="text" value="tenant_sec_devops_alpha" 
+                            class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-slate-300 focus:outline-none focus:border-cyan-500 transition"/>
+                    </div>
+
+                    <div class="pt-2 flex flex-col gap-2">
+                        <button id="launchBtn" onclick="launchAssessment()" 
+                            class="w-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold py-2.5 px-4 rounded-lg transition flex items-center justify-center gap-2 text-sm shadow-lg shadow-cyan-500/20">
+                            <i data-lucide="play" class="w-4 h-4 fill-current"></i> Launch Compliance Assessment
+                        </button>
+
+                        <button id="abortBtn" onclick="abortAssessment()" disabled
+                            class="w-full bg-red-500/10 hover:bg-red-500/20 border border-red-500/40 text-red-400 font-bold py-2.5 px-4 rounded-lg transition flex items-center justify-center gap-2 text-sm opacity-50 cursor-not-allowed">
+                            <i data-lucide="octagon-alert" class="w-4 h-4"></i> Emergency Stop (Kill Switch)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Execution Metrics Panel -->
+            <div class="glass-card rounded-xl p-5 border border-slate-800">
+                <h2 class="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-3 flex items-center gap-2">
+                    <i data-lucide="activity" class="w-4 h-4 text-emerald-400"></i> Execution Telemetry
+                </h2>
+                <div class="grid grid-cols-2 gap-3 text-xs">
+                    <div class="bg-slate-900/80 p-3 rounded-lg border border-slate-800">
+                        <span class="text-slate-400 block mb-1">Scan Status</span>
+                        <span id="scanStatusBadge" class="font-mono text-amber-400 font-semibold">Idle</span>
+                    </div>
+                    <div class="bg-slate-900/80 p-3 rounded-lg border border-slate-800">
+                        <span class="text-slate-400 block mb-1">Scan ID</span>
+                        <span id="scanIdDisplay" class="font-mono text-slate-400">N/A</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Interactive Graph & Live Log Feed -->
+        <div class="lg:col-span-2 space-y-6">
+            <!-- Workflow Graph Visualizer -->
+            <div class="glass-card rounded-xl p-5 border border-slate-800 relative">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-sm font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+                        <i data-lucide="git-fork" class="w-4 h-4 text-cyan-400"></i> Compliance Assessment Workflow Graph
+                    </h2>
+                    <span class="text-xs text-slate-500 font-mono">Interactive Node Telemetry</span>
+                </div>
+
+                <div id="workflowNodesContainer" class="space-y-3 relative z-10">
+                    <!-- Default Node Placeholders -->
+                    <div class="p-4 bg-slate-900/80 border border-slate-800 rounded-lg flex items-center justify-between transition" id="placeholder_1">
+                        <div class="flex items-center space-x-3">
+                            <span class="p-2 rounded bg-slate-800 text-slate-400"><i data-lucide="search" class="w-4 h-4"></i></span>
+                            <div>
+                                <h3 class="text-xs font-bold text-slate-200">1. Scope & API Spec Parsing</h3>
+                                <p class="text-[11px] text-slate-400">Inspection Node</p>
+                            </div>
+                        </div>
+                        <span class="text-xs px-2.5 py-1 rounded-full font-mono bg-slate-800 text-slate-400 border border-slate-700">Pending</span>
+                    </div>
+
+                    <div class="p-4 bg-slate-900/80 border border-slate-800 rounded-lg flex items-center justify-between transition" id="placeholder_2">
+                        <div class="flex items-center space-x-3">
+                            <span class="p-2 rounded bg-slate-800 text-slate-400"><i data-lucide="lock" class="w-4 h-4"></i></span>
+                            <div>
+                                <h3 class="text-xs font-bold text-slate-200">2. TLS & Auth Policy Audit</h3>
+                                <p class="text-[11px] text-slate-400">Configuration Check Node</p>
+                            </div>
+                        </div>
+                        <span class="text-xs px-2.5 py-1 rounded-full font-mono bg-slate-800 text-slate-400 border border-slate-700">Pending</span>
+                    </div>
+
+                    <div class="p-4 bg-slate-900/80 border border-slate-800 rounded-lg flex items-center justify-between transition" id="placeholder_3">
+                        <div class="flex items-center space-x-3">
+                            <span class="p-2 rounded bg-slate-800 text-slate-400"><i data-lucide="shield-alert" class="w-4 h-4"></i></span>
+                            <div>
+                                <h3 class="text-xs font-bold text-slate-200">3. OWASP Top 10 & API Endpoint Scan</h3>
+                                <p class="text-[11px] text-slate-400">Vulnerability Scan Node</p>
+                            </div>
+                        </div>
+                        <span class="text-xs px-2.5 py-1 rounded-full font-mono bg-slate-800 text-slate-400 border border-slate-700">Pending</span>
+                    </div>
+
+                    <div class="p-4 bg-slate-900/80 border border-slate-800 rounded-lg flex items-center justify-between transition" id="placeholder_4">
+                        <div class="flex items-center space-x-3">
+                            <span class="p-2 rounded bg-slate-800 text-slate-400"><i data-lucide="file-check" class="w-4 h-4"></i></span>
+                            <div>
+                                <h3 class="text-xs font-bold text-slate-200">4. Compliance Verification & Report Generation</h3>
+                                <p class="text-[11px] text-slate-400">Report Node</p>
+                            </div>
+                        </div>
+                        <span class="text-xs px-2.5 py-1 rounded-full font-mono bg-slate-800 text-slate-400 border border-slate-700">Pending</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Telemetry Terminal Console -->
+            <div class="glass-card rounded-xl p-5 border border-slate-800">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-sm font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+                        <i data-lucide="terminal" class="w-4 h-4 text-cyan-400"></i> Live Telemetry Console
+                    </h2>
+                    <span class="text-xs text-slate-500 font-mono">WebSocket Stream</span>
+                </div>
+
+                <div id="logConsole" class="h-44 bg-slate-950/90 rounded-lg p-3 font-mono text-xs overflow-y-auto space-y-1.5 border border-slate-800/80">
+                    <div class="text-slate-500">[System] AegisGuard Observability Platform Console Ready. Launch assessment to initiate live stream.</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800 py-3 text-center text-xs text-slate-500 font-mono">
+        AegisGuard DevSecOps Security Observability Platform &copy; 2026
+    </footer>
+
+    <script>
+        lucide.createIcons();
+
+        let currentScanId = null;
+        let ws = null;
+        let nodeStateMap = {};
+
+        function appendLog(msg, level="INFO") {
+            const consoleEl = document.getElementById("logConsole");
+            const timeStr = new Date().toLocaleTimeString();
+            let colorClass = "text-slate-300";
+            if (level === "WARNING") colorClass = "text-amber-400 font-semibold";
+            if (level === "ERROR") colorClass = "text-red-400 font-semibold";
+            
+            const logLine = document.createElement("div");
+            logLine.className = `flex gap-2 ${colorClass}`;
+            logLine.innerHTML = `<span class="text-slate-600">[${timeStr}]</span> <span class="text-cyan-500/80">[${level}]</span> <span>${msg}</span>`;
+            consoleEl.appendChild(logLine);
+            consoleEl.scrollTop = consoleEl.scrollHeight;
+        }
+
+        function getStatusBadge(status) {
+            switch(status) {
+                case 'Pending':
+                    return '<span class="text-xs px-2.5 py-1 rounded-full font-mono bg-slate-800 text-slate-400 border border-slate-700">Pending</span>';
+                case 'In-Progress':
+                    return '<span class="text-xs px-2.5 py-1 rounded-full font-mono bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 animate-pulse">In-Progress</span>';
+                case 'Passed':
+                    return '<span class="text-xs px-2.5 py-1 rounded-full font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">Passed</span>';
+                case 'Failed':
+                    return '<span class="text-xs px-2.5 py-1 rounded-full font-mono bg-red-500/10 text-red-400 border border-red-500/30">Failed</span>';
+                case 'Aborted':
+                    return '<span class="text-xs px-2.5 py-1 rounded-full font-mono bg-amber-500/10 text-amber-400 border border-amber-500/30">Aborted</span>';
+                default:
+                    return `<span class="text-xs px-2.5 py-1 rounded-full font-mono bg-slate-800 text-slate-300">${status}</span>`;
+            }
+        }
+
+        function renderNodes() {
+            const container = document.getElementById("workflowNodesContainer");
+            const keys = Object.keys(nodeStateMap);
+            if (keys.length === 0) return;
+
+            container.innerHTML = "";
+            keys.forEach((nodeId, idx) => {
+                const node = nodeStateMap[nodeId];
+                const card = document.createElement("div");
+                let borderClass = "border-slate-800 bg-slate-900/80";
+                if (node.status === 'In-Progress') borderClass = "border-cyan-500/50 bg-slate-900 glow-cyan";
+                if (node.status === 'Passed') borderClass = "border-emerald-500/40 bg-slate-900/90";
+                if (node.status === 'Aborted') borderClass = "border-amber-500/40 bg-slate-900/90";
+
+                card.className = `p-4 rounded-lg border ${borderClass} flex items-center justify-between transition duration-300 shadow-md`;
+                card.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <span class="p-2 rounded bg-slate-800 text-cyan-400 font-mono text-xs">${idx + 1}</span>
+                        <div>
+                            <h3 class="text-xs font-bold text-slate-100">${node.label}</h3>
+                            <p class="text-[11px] text-slate-400 font-mono">${node.node_type} • ${node.details || ''}</p>
+                        </div>
+                    </div>
+                    <div>${getStatusBadge(node.status)}</div>
+                `;
+                container.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        async function launchAssessment() {
+            const targetScope = document.getElementById("targetInput").value;
+            const tenantId = document.getElementById("tenantInput").value;
+
+            document.getElementById("launchBtn").disabled = true;
+            document.getElementById("launchBtn").classList.add("opacity-50");
+
+            appendLog(`Initiating scan request for: ${targetScope}`);
+
+            try {
+                const res = await fetch("/api/scans/launch", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ target_scope: targetScope, tenant_id: tenantId })
+                });
+                const data = await res.json();
+                currentScanId = data.scan_id;
+
+                document.getElementById("scanIdDisplay").innerText = currentScanId;
+                document.getElementById("scanStatusBadge").innerText = "In-Progress";
+
+                // Enable abort kill-switch
+                const abortBtn = document.getElementById("abortBtn");
+                abortBtn.disabled = false;
+                abortBtn.classList.remove("opacity-50", "cursor-not-allowed");
+
+                // Connect WebSocket
+                connectWebSocket(currentScanId);
+
+            } catch (err) {
+                appendLog(`Failed to launch scan: ${err}`, "ERROR");
+                document.getElementById("launchBtn").disabled = false;
+                document.getElementById("launchBtn").classList.remove("opacity-50");
+            }
+        }
+
+        async function abortAssessment() {
+            if (!currentScanId) return;
+
+            appendLog("TRIGGERING EMERGENCY STOP (KILL-SWITCH)...", "WARNING");
+
+            try {
+                const res = await fetch(`/api/scans/${currentScanId}/abort`, { method: "POST" });
+                const data = await res.json();
+                appendLog(`Abort signal response: ${data.message}`, "WARNING");
+                document.getElementById("scanStatusBadge").innerText = "Aborted";
+                document.getElementById("abortBtn").disabled = true;
+                document.getElementById("abortBtn").classList.add("opacity-50", "cursor-not-allowed");
+            } catch (err) {
+                appendLog(`Error sending abort signal: ${err}`, "ERROR");
+            }
+        }
+
+        function connectWebSocket(scanId) {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            ws = new WebSocket(`${protocol}//${window.location.host}/ws/scans/${scanId}`);
+
+            ws.onopen = () => {
+                appendLog(`WebSocket telemetry stream connected for scan: ${scanId}`);
+            };
+
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                if (data.type === 'LOG_ENTRY') {
+                    appendLog(data.log.message, data.log.level);
+                } else if (data.type === 'NODE_UPDATE') {
+                    nodeStateMap[data.node.id] = data.node;
+                    renderNodes();
+                } else if (data.type === 'SCAN_STATUS') {
+                    document.getElementById("scanStatusBadge").innerText = data.status;
+                    if (data.status === 'Completed' || data.status === 'Aborted') {
+                        document.getElementById("launchBtn").disabled = false;
+                        document.getElementById("launchBtn").classList.remove("opacity-50");
+                        document.getElementById("abortBtn").disabled = true;
+                        document.getElementById("abortBtn").classList.add("opacity-50", "cursor-not-allowed");
+                    }
+                }
+            };
+
+            ws.onclose = () => {
+                appendLog("WebSocket connection closed.");
+            };
+        }
+    </script>
+</body>
+</html>
