@@ -1,359 +1,1080 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AegisGuard | Security Observability & Compliance Platform</title>
+    <title>AEGIS FORENSICS | Automated Anti-Forensics & Dark Web Leak Validator</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
-        
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --bg-dark: #0b0f19;
+            --card-dark: rgba(15, 23, 42, 0.75);
+            --accent-cyan: #06b6d4;
+            --accent-red: #ef4444;
+            --accent-blue: #3b82f6;
+        }
+
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #0b0f19;
-            color: #f3f4f6;
+            background-color: #070a12;
+            color: #f1f5f9;
         }
-        
+
+        h1, h2, h3, .font-heading {
+            font-family: 'Outfit', sans-serif;
+        }
+
         .font-mono {
             font-family: 'JetBrains Mono', monospace;
         }
 
-        .glass-card {
-            background: rgba(17, 24, 39, 0.7);
-            backdrop-filter: blur(12px);
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
             border: 1px solid rgba(255, 255, 255, 0.08);
         }
 
-        .glow-cyan {
-            box-shadow: 0 0 20px rgba(6, 182, 212, 0.2);
+        .glass-card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
-        
-        .glow-red {
-            box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
+        .glass-card-hover:hover {
+            border-color: rgba(6, 182, 212, 0.4);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(6, 182, 212, 0.15);
         }
 
-        /* Graph Node Animations & Line connectors */
-        .node-connector {
-            position: absolute;
-            width: 2px;
-            background: linear-gradient(180deg, #3b82f6 0%, #10b981 100%);
-            z-index: 0;
+        .cyber-glow-cyan {
+            box-shadow: 0 0 25px -5px rgba(6, 182, 212, 0.3);
+        }
+
+        .cyber-glow-red {
+            box-shadow: 0 0 25px -5px rgba(239, 68, 68, 0.4);
+        }
+
+        .cyber-gradient-text {
+            background: linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #f43f5e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0f19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3b82f6;
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between bg-[#0b0f19] text-slate-100">
+<body class="min-h-screen flex flex-col justify-between selection:bg-cyan-500 selection:text-slate-950">
 
-    <!-- Header -->
-    <header class="glass-card sticky top-0 z-50 border-b border-slate-800 px-6 py-4 flex items-center justify-between">
-        <div class="flex items-center space-x-3">
-            <div class="p-2 bg-cyan-500/10 rounded-lg border border-cyan-500/30 text-cyan-400">
-                <i data-lucide="shield-check" class="w-6 h-6"></i>
+    <!-- Top Navigation Header -->
+    <header class="glass-panel sticky top-0 z-40 border-b border-slate-800/80 px-6 py-3.5 flex items-center justify-between">
+        <div class="flex items-center space-x-4">
+            <div class="p-2 bg-gradient-to-br from-cyan-500/20 to-blue-600/20 rounded-xl border border-cyan-500/30 text-cyan-400 cyber-glow-cyan">
+                <i data-lucide="shield-alert" class="w-6 h-6"></i>
             </div>
             <div>
-                <h1 class="text-xl font-bold tracking-wide text-white flex items-center gap-2">
-                    AEGIS<span class="text-cyan-400">GUARD</span>
-                    <span class="text-xs px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 font-mono">v1.0.0</span>
+                <h1 class="text-xl font-extrabold tracking-tight text-white flex items-center gap-2">
+                    AEGIS<span class="cyber-gradient-text">FORENSICS</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 font-mono">v2.0 PRO</span>
                 </h1>
-                <p class="text-xs text-slate-400">Cloud Security Observability & DevSecOps Compliance Platform</p>
+                <p class="text-xs text-slate-400 font-medium">Automated Anti-Forensics Analysis & Dark Web File Leak Validator</p>
             </div>
         </div>
 
+        <!-- Right Header Actions -->
         <div class="flex items-center space-x-4">
-            <div class="flex items-center space-x-2 text-xs font-mono px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span class="text-slate-300">Backend Connected</span>
+            <!-- Notification Bell Dropdown -->
+            <div class="relative">
+                <button id="notifBellBtn" onclick="toggleNotificationsModal()" class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-cyan-400 hover:border-slate-700 transition relative">
+                    <i data-lucide="bell" class="w-4 h-4"></i>
+                    <span id="notifBadge" class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full animate-ping hidden"></span>
+                    <span id="notifBadgeDot" class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full hidden"></span>
+                </button>
+                <!-- Notification Popup -->
+                <div id="notifDropdown" class="hidden absolute right-0 mt-2 w-80 glass-panel rounded-xl shadow-2xl border border-slate-800 p-4 z-50">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-3">
+                        <h4 class="text-xs font-bold text-slate-200 uppercase tracking-wider">Security Notifications</h4>
+                        <span class="text-[10px] text-cyan-400 font-mono">Live Sync</span>
+                    </div>
+                    <div id="notifList" class="space-y-2 max-h-60 overflow-y-auto text-xs">
+                        <div class="text-slate-500 text-center py-4">No recent security alerts.</div>
+                    </div>
+                </div>
             </div>
+
+            <!-- Role Badge -->
+            <div class="flex items-center space-x-2 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-xs">
+                <span id="userRoleDot" class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                <span class="text-slate-400">Role:</span>
+                <span id="userRoleLabel" class="font-mono font-semibold text-cyan-300">Analyst</span>
+            </div>
+
+            <!-- User Auth Profile Button -->
+            <button onclick="openAuthModal()" id="userProfileBtn" class="flex items-center space-x-2 bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white text-xs font-semibold px-4 py-2 rounded-xl transition shadow-lg shadow-cyan-500/10">
+                <i data-lucide="user" class="w-3.5 h-3.5"></i>
+                <span id="usernameDisplay">Sign In</span>
+            </button>
         </div>
     </header>
 
-    <!-- Main Content Container -->
-    <main class="flex-1 max-w-7xl w-full mx-auto p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-        <!-- Left Column: Controls & Target Scope -->
-        <div class="lg:col-span-1 space-y-6">
-            <!-- Scope Setup Panel -->
-            <div class="glass-card rounded-xl p-5 border border-slate-800 shadow-xl">
-                <h2 class="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-4 flex items-center gap-2">
-                    <i data-lucide="target" class="w-4 h-4 text-cyan-400"></i> Target Scope Definition
-                </h2>
-
-                <div class="space-y-4">
-                    <div>
-                        <label class="block text-xs text-slate-400 mb-1">Target Endpoint or OpenAPI Spec</label>
-                        <input id="targetInput" type="text" value="https://api.aegisguard.internal/v1/spec.json" 
-                            class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-cyan-300 focus:outline-none focus:border-cyan-500 transition"/>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs text-slate-400 mb-1">Tenant Organization ID</label>
-                        <input id="tenantInput" type="text" value="tenant_sec_devops_alpha" 
-                            class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-slate-300 focus:outline-none focus:border-cyan-500 transition"/>
-                    </div>
-
-                    <div class="pt-2 flex flex-col gap-2">
-                        <button id="launchBtn" onclick="launchAssessment()" 
-                            class="w-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold py-2.5 px-4 rounded-lg transition flex items-center justify-center gap-2 text-sm shadow-lg shadow-cyan-500/20">
-                            <i data-lucide="play" class="w-4 h-4 fill-current"></i> Launch Compliance Assessment
-                        </button>
-
-                        <button id="abortBtn" onclick="abortAssessment()" disabled
-                            class="w-full bg-red-500/10 hover:bg-red-500/20 border border-red-500/40 text-red-400 font-bold py-2.5 px-4 rounded-lg transition flex items-center justify-center gap-2 text-sm opacity-50 cursor-not-allowed">
-                            <i data-lucide="octagon-alert" class="w-4 h-4"></i> Emergency Stop (Kill Switch)
-                        </button>
-                    </div>
-                </div>
+    <!-- Navigation Tabs Bar -->
+    <nav class="bg-slate-950/60 border-b border-slate-800/60 px-6 py-2">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex space-x-2">
+                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-tab px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+                </button>
+                <button onclick="switchTab('upload')" id="nav-upload" class="nav-tab px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition text-slate-400 hover:text-slate-200 hover:bg-slate-900">
+                    <i data-lucide="file-search" class="w-4 h-4"></i> File Analysis Workspace
+                </button>
+                <button onclick="switchTab('leak')" id="nav-leak" class="nav-tab px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition text-slate-400 hover:text-slate-200 hover:bg-slate-900">
+                    <i data-lucide="database-zap" class="w-4 h-4"></i> Dark Web Leak Validator
+                </button>
+                <button onclick="switchTab('reports')" id="nav-reports" class="nav-tab px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition text-slate-400 hover:text-slate-200 hover:bg-slate-900">
+                    <i data-lucide="history" class="w-4 h-4"></i> Search & History
+                </button>
+                <button onclick="switchTab('admin')" id="nav-admin" class="nav-tab px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition text-slate-400 hover:text-slate-200 hover:bg-slate-900">
+                    <i data-lucide="shield-check" class="w-4 h-4"></i> Admin Panel
+                </button>
             </div>
-
-            <!-- Execution Metrics Panel -->
-            <div class="glass-card rounded-xl p-5 border border-slate-800">
-                <h2 class="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-3 flex items-center gap-2">
-                    <i data-lucide="activity" class="w-4 h-4 text-emerald-400"></i> Execution Telemetry
-                </h2>
-                <div class="grid grid-cols-2 gap-3 text-xs">
-                    <div class="bg-slate-900/80 p-3 rounded-lg border border-slate-800">
-                        <span class="text-slate-400 block mb-1">Scan Status</span>
-                        <span id="scanStatusBadge" class="font-mono text-amber-400 font-semibold">Idle</span>
-                    </div>
-                    <div class="bg-slate-900/80 p-3 rounded-lg border border-slate-800">
-                        <span class="text-slate-400 block mb-1">Scan ID</span>
-                        <span id="scanIdDisplay" class="font-mono text-slate-400">N/A</span>
-                    </div>
-                </div>
+            <div class="text-[11px] font-mono text-slate-500 flex items-center gap-2">
+                <span class="w-1.5 h-1.5 bg-emerald-400 rounded-full"></span> Threat Intelligence Engine Active
             </div>
         </div>
+    </nav>
 
-        <!-- Right Column: Interactive Graph & Live Log Feed -->
-        <div class="lg:col-span-2 space-y-6">
-            <!-- Workflow Graph Visualizer -->
-            <div class="glass-card rounded-xl p-5 border border-slate-800 relative">
+    <!-- Main Content Body -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-6">
+
+        <!-- TAB 1: DASHBOARD OVERVIEW -->
+        <div id="tab-content-dashboard" class="tab-pane space-y-6">
+            <!-- Stat Cards Row -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-5">
+                <div class="glass-panel p-5 rounded-2xl glass-card-hover border-l-4 border-l-cyan-500">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Files Analyzed</span>
+                        <div class="p-2 bg-cyan-500/10 rounded-lg text-cyan-400"><i data-lucide="file-text" class="w-5 h-5"></i></div>
+                    </div>
+                    <div id="statTotalFiles" class="text-3xl font-extrabold text-white font-mono">0</div>
+                    <p class="text-[11px] text-slate-500 mt-2 flex items-center gap-1"><i data-lucide="check-circle" class="w-3 h-3 text-cyan-400"></i> Lifetime Audit Log</p>
+                </div>
+
+                <div class="glass-panel p-5 rounded-2xl glass-card-hover border-l-4 border-l-amber-500">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Suspicious Files</span>
+                        <div class="p-2 bg-amber-500/10 rounded-lg text-amber-400"><i data-lucide="alert-triangle" class="w-5 h-5"></i></div>
+                    </div>
+                    <div id="statSuspicious" class="text-3xl font-extrabold text-amber-400 font-mono">0</div>
+                    <p class="text-[11px] text-slate-500 mt-2 flex items-center gap-1"><i data-lucide="shield-alert" class="w-3 h-3 text-amber-400"></i> Anti-Forensic Flags Detected</p>
+                </div>
+
+                <div class="glass-panel p-5 rounded-2xl glass-card-hover border-l-4 border-l-red-500">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Critical Threats</span>
+                        <div class="p-2 bg-red-500/10 rounded-lg text-red-400"><i data-lucide="flame" class="w-5 h-5"></i></div>
+                    </div>
+                    <div id="statCritical" class="text-3xl font-extrabold text-red-500 font-mono">0</div>
+                    <p class="text-[11px] text-slate-500 mt-2 flex items-center gap-1"><i data-lucide="octagon-alert" class="w-3 h-3 text-red-400"></i> High Risk Score >= 75</p>
+                </div>
+
+                <div class="glass-panel p-5 rounded-2xl glass-card-hover border-l-4 border-l-purple-500">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Dark Web Leak Matches</span>
+                        <div class="p-2 bg-purple-500/10 rounded-lg text-purple-400"><i data-lucide="database" class="w-5 h-5"></i></div>
+                    </div>
+                    <div id="statLeaked" class="text-3xl font-extrabold text-purple-400 font-mono">0</div>
+                    <p class="text-[11px] text-slate-500 mt-2 flex items-center gap-1"><i data-lucide="lock" class="w-3 h-3 text-purple-400"></i> Matches Threat Intel DB</p>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Severity Doughnut Chart -->
+                <div class="glass-panel p-5 rounded-2xl border border-slate-800">
+                    <h3 class="text-sm font-bold text-slate-200 uppercase tracking-wider mb-4 flex items-center gap-2">
+                        <i data-lucide="pie-chart" class="w-4 h-4 text-cyan-400"></i> Severity Distribution
+                    </h3>
+                    <div class="h-56 relative flex items-center justify-center">
+                        <canvas id="severityChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Threat Tactics Bar Chart -->
+                <div class="lg:col-span-2 glass-panel p-5 rounded-2xl border border-slate-800">
+                    <h3 class="text-sm font-bold text-slate-200 uppercase tracking-wider mb-4 flex items-center gap-2">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4 text-blue-400"></i> Anti-Forensics Tactics Breakdown
+                    </h3>
+                    <div class="h-56">
+                        <canvas id="tacticsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Analysis Feed -->
+            <div class="glass-panel p-5 rounded-2xl border border-slate-800">
                 <div class="flex items-center justify-between mb-4">
-                    <h2 class="text-sm font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-2">
-                        <i data-lucide="git-fork" class="w-4 h-4 text-cyan-400"></i> Compliance Assessment Workflow Graph
-                    </h2>
-                    <span class="text-xs text-slate-500 font-mono">Interactive Node Telemetry</span>
+                    <h3 class="text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
+                        <i data-lucide="activity" class="w-4 h-4 text-emerald-400"></i> Recent Forensic Analysis Stream
+                    </h3>
+                    <button onclick="switchTab('reports')" class="text-xs text-cyan-400 hover:underline flex items-center gap-1">View All History <i data-lucide="arrow-right" class="w-3 h-3"></i></button>
                 </div>
-
-                <div id="workflowNodesContainer" class="space-y-3 relative z-10">
-                    <!-- Default Node Placeholders -->
-                    <div class="p-4 bg-slate-900/80 border border-slate-800 rounded-lg flex items-center justify-between transition" id="placeholder_1">
-                        <div class="flex items-center space-x-3">
-                            <span class="p-2 rounded bg-slate-800 text-slate-400"><i data-lucide="search" class="w-4 h-4"></i></span>
-                            <div>
-                                <h3 class="text-xs font-bold text-slate-200">1. Scope & API Spec Parsing</h3>
-                                <p class="text-[11px] text-slate-400">Inspection Node</p>
-                            </div>
-                        </div>
-                        <span class="text-xs px-2.5 py-1 rounded-full font-mono bg-slate-800 text-slate-400 border border-slate-700">Pending</span>
-                    </div>
-
-                    <div class="p-4 bg-slate-900/80 border border-slate-800 rounded-lg flex items-center justify-between transition" id="placeholder_2">
-                        <div class="flex items-center space-x-3">
-                            <span class="p-2 rounded bg-slate-800 text-slate-400"><i data-lucide="lock" class="w-4 h-4"></i></span>
-                            <div>
-                                <h3 class="text-xs font-bold text-slate-200">2. TLS & Auth Policy Audit</h3>
-                                <p class="text-[11px] text-slate-400">Configuration Check Node</p>
-                            </div>
-                        </div>
-                        <span class="text-xs px-2.5 py-1 rounded-full font-mono bg-slate-800 text-slate-400 border border-slate-700">Pending</span>
-                    </div>
-
-                    <div class="p-4 bg-slate-900/80 border border-slate-800 rounded-lg flex items-center justify-between transition" id="placeholder_3">
-                        <div class="flex items-center space-x-3">
-                            <span class="p-2 rounded bg-slate-800 text-slate-400"><i data-lucide="shield-alert" class="w-4 h-4"></i></span>
-                            <div>
-                                <h3 class="text-xs font-bold text-slate-200">3. OWASP Top 10 & API Endpoint Scan</h3>
-                                <p class="text-[11px] text-slate-400">Vulnerability Scan Node</p>
-                            </div>
-                        </div>
-                        <span class="text-xs px-2.5 py-1 rounded-full font-mono bg-slate-800 text-slate-400 border border-slate-700">Pending</span>
-                    </div>
-
-                    <div class="p-4 bg-slate-900/80 border border-slate-800 rounded-lg flex items-center justify-between transition" id="placeholder_4">
-                        <div class="flex items-center space-x-3">
-                            <span class="p-2 rounded bg-slate-800 text-slate-400"><i data-lucide="file-check" class="w-4 h-4"></i></span>
-                            <div>
-                                <h3 class="text-xs font-bold text-slate-200">4. Compliance Verification & Report Generation</h3>
-                                <p class="text-[11px] text-slate-400">Report Node</p>
-                            </div>
-                        </div>
-                        <span class="text-xs px-2.5 py-1 rounded-full font-mono bg-slate-800 text-slate-400 border border-slate-700">Pending</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Live Telemetry Terminal Console -->
-            <div class="glass-card rounded-xl p-5 border border-slate-800">
-                <div class="flex items-center justify-between mb-3">
-                    <h2 class="text-sm font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-2">
-                        <i data-lucide="terminal" class="w-4 h-4 text-cyan-400"></i> Live Telemetry Console
-                    </h2>
-                    <span class="text-xs text-slate-500 font-mono">WebSocket Stream</span>
-                </div>
-
-                <div id="logConsole" class="h-44 bg-slate-950/90 rounded-lg p-3 font-mono text-xs overflow-y-auto space-y-1.5 border border-slate-800/80">
-                    <div class="text-slate-500">[System] AegisGuard Observability Platform Console Ready. Launch assessment to initiate live stream.</div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead>
+                            <tr class="text-slate-400 border-b border-slate-800 pb-2">
+                                <th class="py-2.5 font-semibold">FILE NAME</th>
+                                <th class="py-2.5 font-semibold">RISK SCORE</th>
+                                <th class="py-2.5 font-semibold">SEVERITY</th>
+                                <th class="py-2.5 font-semibold">LEAK VALIDATION</th>
+                                <th class="py-2.5 font-semibold">ANALYSIS DATE</th>
+                                <th class="py-2.5 font-semibold text-right">ACTIONS</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentHistoryTable" class="divide-y divide-slate-800/60 font-mono">
+                            <tr><td colspan="6" class="text-center py-6 text-slate-500 font-sans">No recent file analyses recorded yet. Upload a file to initiate analysis.</td></tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>
+
+        <!-- TAB 2: FILE ANALYSIS WORKSPACE -->
+        <div id="tab-content-upload" class="tab-pane hidden space-y-6">
+            <!-- Upload Dropzone Header -->
+            <div class="glass-panel p-8 rounded-3xl border-2 border-dashed border-slate-700/80 text-center relative hover:border-cyan-500/60 transition group cursor-pointer" id="dropzone" onclick="triggerFileInput()">
+                <input type="file" id="fileInput" class="hidden" onchange="handleFileSelect(event)"/>
+                <div class="w-16 h-16 bg-cyan-500/10 rounded-2xl border border-cyan-500/30 text-cyan-400 flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition cyber-glow-cyan">
+                    <i data-lucide="upload-cloud" class="w-8 h-8"></i>
+                </div>
+                <h3 class="text-lg font-bold text-white mb-1">Drag & Drop File for Anti-Forensic Audit</h3>
+                <p class="text-xs text-slate-400 mb-4 max-w-md mx-auto">Supports PDF, DOCX, XLSX, ZIP archives, Executables, Images (PNG/JPG), and text logs up to 100MB.</p>
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-cyan-300 font-mono">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i> SHA-256 / Shannon Entropy / Dark Web Hash Check
+                </div>
+            </div>
+
+            <!-- Live Analysis Loading State -->
+            <div id="analysisLoader" class="hidden glass-panel p-8 rounded-2xl text-center space-y-4">
+                <div class="w-12 h-12 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
+                <h4 class="text-sm font-bold text-white uppercase tracking-wider">Executing Forensics & Threat Intelligence Pipeline...</h4>
+                <p class="text-xs text-slate-400 font-mono">Calculating Hashes • Inspecting Timestamps • Scanning Appended Data • Validating Dark Web Breach DB</p>
+            </div>
+
+            <!-- Analysis Output Container -->
+            <div id="analysisResultsContainer" class="hidden space-y-6">
+                <!-- Top Summary Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <!-- Risk Score Gauge Card -->
+                    <div class="glass-panel p-6 rounded-2xl border border-slate-800 text-center flex flex-col justify-between">
+                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Overall Risk Score</span>
+                        <div class="my-4">
+                            <div id="scoreDisplay" class="text-5xl font-extrabold font-mono text-cyan-400">0</div>
+                            <span id="severityBadge" class="inline-block mt-2 px-3 py-1 rounded-full text-xs font-bold font-mono bg-slate-800 text-slate-300 border border-slate-700">LOW</span>
+                        </div>
+                        <p id="scoreSubtitle" class="text-[11px] text-slate-400 font-mono">Baseline Integrity</p>
+                    </div>
+
+                    <!-- Dark Web Leak Validation Result Card -->
+                    <div id="leakCard" class="glass-panel p-6 rounded-2xl border border-slate-800 flex flex-col justify-between">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Leak Validation Status</span>
+                            <i data-lucide="database" class="w-4 h-4 text-purple-400"></i>
+                        </div>
+                        <div class="my-3">
+                            <h4 id="leakStatusTitle" class="text-lg font-bold text-emerald-400 flex items-center gap-2">
+                                <i data-lucide="shield-check" class="w-5 h-5"></i> NO BREACH MATCH
+                            </h4>
+                            <p id="leakSourceText" class="text-xs text-slate-300 mt-1">Checked against 140M+ threat intel breach records.</p>
+                        </div>
+                        <div class="text-[11px] text-slate-400 font-mono flex items-center justify-between border-t border-slate-800/80 pt-2">
+                            <span>Confidence: <strong id="leakConfidence" class="text-cyan-400">99.0%</strong></span>
+                            <span id="leakCategory" class="text-purple-300 font-semibold">Clean Intel DB</span>
+                        </div>
+                    </div>
+
+                    <!-- Entropy & Hash Specs Card -->
+                    <div class="glass-panel p-6 rounded-2xl border border-slate-800 flex flex-col justify-between">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Entropy & Hashes</span>
+                            <i data-lucide="fingerprint" class="w-4 h-4 text-cyan-400"></i>
+                        </div>
+                        <div class="my-2 space-y-1.5 font-mono text-[11px]">
+                            <div class="flex justify-between"><span class="text-slate-400">Entropy Score:</span> <span id="entropyScoreVal" class="text-cyan-300 font-bold">0.0 / 8.0</span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">MD5:</span> <span id="hashMd5" class="text-slate-300 truncate max-w-[140px]">...</span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">SHA-256:</span> <span id="hashSha256" class="text-slate-300 truncate max-w-[140px]">...</span></div>
+                        </div>
+                        <button onclick="copyHashes()" class="w-full bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs py-1.5 rounded-lg border border-slate-700 transition flex items-center justify-center gap-2">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Hashes
+                        </button>
+                    </div>
+                </div>
+
+                <!-- AI Copilot Summary & Incident Response Playbook -->
+                <div class="glass-panel p-6 rounded-2xl border border-slate-800 space-y-4">
+                    <div class="flex items-center gap-2 border-b border-slate-800 pb-3">
+                        <div class="p-2 bg-gradient-to-r from-purple-500/20 to-blue-500/20 rounded-lg text-purple-400 border border-purple-500/30">
+                            <i data-lucide="bot" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-white uppercase tracking-wider">AI Forensic Copilot Analysis</h3>
+                            <p class="text-xs text-slate-400">Automated Natural Language Executive Summary & Threat Mitigation</p>
+                        </div>
+                    </div>
+                    <div id="aiSummaryText" class="text-xs text-slate-300 leading-relaxed font-sans bg-slate-950/60 p-4 rounded-xl border border-slate-800/80">
+                        Analyzing...
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Recommended Mitigation Playbook:</h4>
+                        <ul id="mitigationList" class="space-y-1.5 text-xs font-mono text-cyan-300 list-disc list-inside bg-slate-950/40 p-3 rounded-xl border border-slate-800/60">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Detailed Anti-Forensics Findings Table -->
+                <div class="glass-panel p-6 rounded-2xl border border-slate-800">
+                    <h3 class="text-sm font-bold text-slate-200 uppercase tracking-wider mb-4 flex items-center gap-2">
+                        <i data-lucide="search-check" class="w-4 h-4 text-cyan-400"></i> Anti-Forensics Audit Findings
+                    </h3>
+                    <div id="findingsContainer" class="space-y-3">
+                        <div class="text-xs text-slate-500">No anti-forensics indicators triggered.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: DARK WEB LEAK VALIDATOR -->
+        <div id="tab-content-leak" class="tab-pane hidden space-y-6">
+            <div class="glass-panel p-6 rounded-2xl border border-slate-800">
+                <h3 class="text-sm font-bold text-white uppercase tracking-wider mb-2 flex items-center gap-2">
+                    <i data-lucide="database-zap" class="w-4 h-4 text-purple-400"></i> Standalone Dark Web File & Hash Validator
+                </h3>
+                <p class="text-xs text-slate-400 mb-4">Input any SHA-256 or MD5 hash to query against authorized threat intelligence breach datasets and dark web exfiltration feeds.</p>
+
+                <div class="flex gap-3">
+                    <input id="hashSearchInput" type="text" placeholder="Enter SHA-256 or MD5 Hash (e.g. e3b0c44298fc1c149afbf...)" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-xs font-mono text-cyan-300 focus:outline-none focus:border-cyan-500 transition"/>
+                    <button onclick="performHashQuery()" class="bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs px-6 py-3 rounded-xl transition flex items-center gap-2 shadow-lg shadow-purple-600/20">
+                        <i data-lucide="search" class="w-4 h-4"></i> Validate Hash
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hash Lookup Output Box -->
+            <div id="hashQueryResult" class="hidden glass-panel p-6 rounded-2xl border border-slate-800 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                    <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Threat Intelligence Lookup Output</h4>
+                    <span id="lookupStatusBadge" class="text-xs px-3 py-1 rounded-full font-mono font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">NOT FOUND</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono">
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+                        <div><span class="text-slate-500">Breach Source:</span> <span id="lookupSource" class="text-slate-200 font-bold">N/A</span></div>
+                        <div><span class="text-slate-500">Category:</span> <span id="lookupCategory" class="text-purple-400">Clean Database</span></div>
+                        <div><span class="text-slate-500">Date Detected:</span> <span id="lookupDate" class="text-slate-300">N/A</span></div>
+                    </div>
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+                        <div><span class="text-slate-500">Confidence Score:</span> <span id="lookupConfidence" class="text-cyan-400 font-bold">99.0%</span></div>
+                        <div><span class="text-slate-500">Impact Assessment:</span> <span id="lookupImpact" class="text-slate-300">Low</span></div>
+                        <div><span class="text-slate-500">Description:</span> <span id="lookupDesc" class="text-slate-400 font-sans">No matches.</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: SEARCH AND HISTORY -->
+        <div id="tab-content-reports" class="tab-pane hidden space-y-6">
+            <div class="glass-panel p-6 rounded-2xl border border-slate-800 space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <h3 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                        <i data-lucide="history" class="w-4 h-4 text-cyan-400"></i> Forensic Audit Search & History
+                    </h3>
+
+                    <!-- Filter Controls -->
+                    <div class="flex flex-wrap items-center gap-3 text-xs">
+                        <input id="searchInput" type="text" placeholder="Search filename or hash..." onkeyup="filterReports()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 font-mono text-cyan-300 focus:outline-none focus:border-cyan-500 transition w-64"/>
+                        <select id="severityFilter" onchange="filterReports()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-300 focus:outline-none focus:border-cyan-500 transition">
+                            <option value="All">All Severities</option>
+                            <option value="Critical">Critical</option>
+                            <option value="High">High</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Low">Low</option>
+                        </select>
+                        <select id="leakFilter" onchange="filterReports()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-300 focus:outline-none focus:border-cyan-500 transition">
+                            <option value="All">All Leak Statuses</option>
+                            <option value="Leaked">Leak Match Only</option>
+                            <option value="Clean">Clean Files Only</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead>
+                            <tr class="text-slate-400 border-b border-slate-800 pb-2">
+                                <th class="py-3 font-semibold">REPORT ID</th>
+                                <th class="py-3 font-semibold">FILE NAME</th>
+                                <th class="py-3 font-semibold">SHA-256 HASH</th>
+                                <th class="py-3 font-semibold">RISK SCORE</th>
+                                <th class="py-3 font-semibold">SEVERITY</th>
+                                <th class="py-3 font-semibold">LEAK STATUS</th>
+                                <th class="py-3 font-semibold text-right">EXPORTS</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody" class="divide-y divide-slate-800/60 font-mono">
+                            <tr><td colspan="7" class="text-center py-6 text-slate-500">Loading analysis records...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 5: ADMIN PANEL -->
+        <div id="tab-content-admin" class="tab-pane hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- User Management -->
+                <div class="lg:col-span-2 glass-panel p-6 rounded-2xl border border-slate-800">
+                    <h3 class="text-sm font-bold text-white uppercase tracking-wider mb-4 flex items-center gap-2">
+                        <i data-lucide="users" class="w-4 h-4 text-cyan-400"></i> User Access & Role Management
+                    </h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead>
+                                <tr class="text-slate-400 border-b border-slate-800 pb-2">
+                                    <th class="py-2.5">USERNAME</th>
+                                    <th class="py-2.5">EMAIL</th>
+                                    <th class="py-2.5">CURRENT ROLE</th>
+                                    <th class="py-2.5 text-right">CHANGE ROLE</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminUsersTable" class="divide-y divide-slate-800 font-mono">
+                                <tr><td colspan="4" class="py-4 text-slate-500 text-center">Loading user list...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Register Custom IOC Hash -->
+                <div class="glass-panel p-6 rounded-2xl border border-slate-800 space-y-4">
+                    <h3 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                        <i data-lucide="plus-circle" class="w-4 h-4 text-purple-400"></i> Add Threat Intel Hash
+                    </h3>
+                    <div class="space-y-3 text-xs">
+                        <div>
+                            <label class="text-slate-400 block mb-1">Hash (SHA-256 / MD5)</label>
+                            <input id="intelHashInput" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono text-cyan-300"/>
+                        </div>
+                        <div>
+                            <label class="text-slate-400 block mb-1">Breach Source Name</label>
+                            <input id="intelSourceInput" type="text" value="Custom Threat Feed 2026" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-200"/>
+                        </div>
+                        <div>
+                            <label class="text-slate-400 block mb-1">Category</label>
+                            <input id="intelCategoryInput" type="text" value="Ransomware Exfiltration" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-200"/>
+                        </div>
+                        <button onclick="addThreatIntelHash()" class="w-full bg-purple-600 hover:bg-purple-500 text-white font-bold py-2.5 rounded-lg transition shadow-lg shadow-purple-600/20">
+                            Add to Threat DB
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Platform System Audit Logs -->
+            <div class="glass-panel p-6 rounded-2xl border border-slate-800">
+                <h3 class="text-sm font-bold text-white uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <i data-lucide="terminal" class="w-4 h-4 text-emerald-400"></i> System Audit Trail
+                </h3>
+                <div id="adminLogsContainer" class="h-48 bg-slate-950 p-4 rounded-xl font-mono text-xs overflow-y-auto space-y-1.5 border border-slate-800">
+                    <div class="text-slate-500">Loading audit log events...</div>
+                </div>
+            </div>
+        </div>
+
     </main>
 
-    <!-- Footer -->
-    <footer class="border-t border-slate-800 py-3 text-center text-xs text-slate-500 font-mono">
-        AegisGuard DevSecOps Security Observability Platform &copy; 2026
+    <!-- AUTH & PROFILE MODAL -->
+    <div id="authModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass-panel max-w-md w-full p-6 rounded-3xl border border-slate-800 space-y-6 relative shadow-2xl">
+            <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+
+            <div class="text-center">
+                <div class="w-12 h-12 bg-cyan-500/10 rounded-2xl text-cyan-400 border border-cyan-500/30 flex items-center justify-center mx-auto mb-3">
+                    <i data-lucide="user-check" class="w-6 h-6"></i>
+                </div>
+                <h3 class="text-lg font-bold text-white">Analyst Authentication</h3>
+                <p class="text-xs text-slate-400">Sign in to change analyst credentials and access administrative capabilities.</p>
+            </div>
+
+            <!-- Login Form -->
+            <div id="loginForm" class="space-y-4 text-xs">
+                <div>
+                    <label class="text-slate-400 block mb-1">Username</label>
+                    <input id="loginUsername" type="text" value="admin" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 font-mono text-cyan-300 focus:outline-none focus:border-cyan-500"/>
+                </div>
+                <div>
+                    <label class="text-slate-400 block mb-1">Password</label>
+                    <input id="loginPassword" type="password" value="admin123" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 font-mono text-cyan-300 focus:outline-none focus:border-cyan-500"/>
+                </div>
+                <button onclick="performLogin()" class="w-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold py-3 rounded-xl transition shadow-lg shadow-cyan-500/20 text-xs uppercase tracking-wider">
+                    Sign In
+                </button>
+                <div class="text-center text-[11px] text-slate-500 pt-2">
+                    Default Logins: <span class="text-cyan-400 font-mono">admin / admin123</span> • <span class="text-cyan-400 font-mono">analyst / analyst123</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- REPORT DETAIL MODAL -->
+    <div id="reportModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass-panel max-w-3xl w-full max-h-[85vh] p-6 rounded-3xl border border-slate-800 space-y-6 relative overflow-y-auto shadow-2xl">
+            <button onclick="closeReportModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+
+            <div class="flex items-center space-x-3 border-b border-slate-800 pb-4">
+                <div class="p-2.5 bg-cyan-500/10 rounded-xl text-cyan-400 border border-cyan-500/30">
+                    <i data-lucide="file-badge" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h3 id="modalFilename" class="text-base font-bold text-white">Report Detail</h3>
+                    <p id="modalReportId" class="text-xs text-slate-400 font-mono">ID: ...</p>
+                </div>
+            </div>
+
+            <div id="modalReportContent" class="space-y-4 text-xs">
+                <!-- Dynamic Modal Content populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <footer class="border-t border-slate-900 py-3 text-center text-xs text-slate-600 font-mono">
+        AEGIS FORENSICS &copy; 2026 • Automated Anti-Forensics & Dark Web Threat Intelligence Engine
     </footer>
 
     <script>
         lucide.createIcons();
 
-        let currentScanId = null;
-        let ws = null;
-        let nodeStateMap = {};
+        let currentUser = { username: 'admin', role: 'Admin' };
+        let activeTab = 'dashboard';
+        let severityChartInstance = null;
+        let tacticsChartInstance = null;
+        let currentAnalysisResult = null;
+        let allReportsCache = [];
 
-        function appendLog(msg, level="INFO") {
-            const consoleEl = document.getElementById("logConsole");
-            const timeStr = new Date().toLocaleTimeString();
-            let colorClass = "text-slate-300";
-            if (level === "WARNING") colorClass = "text-amber-400 font-semibold";
-            if (level === "ERROR") colorClass = "text-red-400 font-semibold";
-            
-            const logLine = document.createElement("div");
-            logLine.className = `flex gap-2 ${colorClass}`;
-            logLine.innerHTML = `<span class="text-slate-600">[${timeStr}]</span> <span class="text-cyan-500/80">[${level}]</span> <span>${msg}</span>`;
-            consoleEl.appendChild(logLine);
-            consoleEl.scrollTop = consoleEl.scrollHeight;
+        // Tab Switching Logic
+        function switchTab(tabId) {
+            activeTab = tabId;
+            document.querySelectorAll('.tab-pane').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.nav-tab').forEach(el => {
+                el.classList.remove('bg-cyan-500/10', 'text-cyan-400', 'border', 'border-cyan-500/30');
+                el.classList.add('text-slate-400');
+            });
+
+            document.getElementById(`tab-content-${tabId}`).classList.remove('hidden');
+            const activeNav = document.getElementById(`nav-${tabId}`);
+            activeNav.classList.add('bg-cyan-500/10', 'text-cyan-400', 'border', 'border-cyan-500/30');
+            activeNav.classList.remove('text-slate-400');
+
+            if (tabId === 'dashboard') loadDashboardStats();
+            if (tabId === 'reports') loadReportsHistory();
+            if (tabId === 'admin') loadAdminData();
         }
 
-        function getStatusBadge(status) {
-            switch(status) {
-                case 'Pending':
-                    return '<span class="text-xs px-2.5 py-1 rounded-full font-mono bg-slate-800 text-slate-400 border border-slate-700">Pending</span>';
-                case 'In-Progress':
-                    return '<span class="text-xs px-2.5 py-1 rounded-full font-mono bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 animate-pulse">In-Progress</span>';
-                case 'Passed':
-                    return '<span class="text-xs px-2.5 py-1 rounded-full font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">Passed</span>';
-                case 'Failed':
-                    return '<span class="text-xs px-2.5 py-1 rounded-full font-mono bg-red-500/10 text-red-400 border border-red-500/30">Failed</span>';
-                case 'Aborted':
-                    return '<span class="text-xs px-2.5 py-1 rounded-full font-mono bg-amber-500/10 text-amber-400 border border-amber-500/30">Aborted</span>';
-                default:
-                    return `<span class="text-xs px-2.5 py-1 rounded-full font-mono bg-slate-800 text-slate-300">${status}</span>`;
+        // Dashboard Data Loading & Chart Rendering
+        async function loadDashboardStats() {
+            try {
+                const res = await fetch('/api/dashboard/stats');
+                const data = await res.json();
+
+                document.getElementById('statTotalFiles').innerText = data.total_files_analyzed;
+                document.getElementById('statSuspicious').innerText = data.suspicious_files;
+                document.getElementById('statCritical').innerText = data.critical_threats;
+                document.getElementById('statLeaked').innerText = data.leaked_files_detected;
+
+                renderSeverityChart(data.severity_distribution);
+                renderTacticsChart();
+                renderRecentHistoryTable(data.recent_history);
+            } catch (err) {
+                console.error("Error loading dashboard stats:", err);
             }
         }
 
-        function renderNodes() {
-            const container = document.getElementById("workflowNodesContainer");
-            const keys = Object.keys(nodeStateMap);
-            if (keys.length === 0) return;
+        function renderSeverityChart(dist) {
+            const ctx = document.getElementById('severityChart').getContext('2d');
+            if (severityChartInstance) severityChartInstance.destroy();
 
-            container.innerHTML = "";
-            keys.forEach((nodeId, idx) => {
-                const node = nodeStateMap[nodeId];
-                const card = document.createElement("div");
-                let borderClass = "border-slate-800 bg-slate-900/80";
-                if (node.status === 'In-Progress') borderClass = "border-cyan-500/50 bg-slate-900 glow-cyan";
-                if (node.status === 'Passed') borderClass = "border-emerald-500/40 bg-slate-900/90";
-                if (node.status === 'Aborted') borderClass = "border-amber-500/40 bg-slate-900/90";
-
-                card.className = `p-4 rounded-lg border ${borderClass} flex items-center justify-between transition duration-300 shadow-md`;
-                card.innerHTML = `
-                    <div class="flex items-center space-x-3">
-                        <span class="p-2 rounded bg-slate-800 text-cyan-400 font-mono text-xs">${idx + 1}</span>
-                        <div>
-                            <h3 class="text-xs font-bold text-slate-100">${node.label}</h3>
-                            <p class="text-[11px] text-slate-400 font-mono">${node.node_type} • ${node.details || ''}</p>
-                        </div>
-                    </div>
-                    <div>${getStatusBadge(node.status)}</div>
-                `;
-                container.appendChild(card);
+            severityChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Low', 'Medium', 'High', 'Critical'],
+                    datasets: [{
+                        data: [dist.Low || 0, dist.Medium || 0, dist.High || 0, dist.Critical || 0],
+                        backgroundColor: ['#10b981', '#f59e0b', '#f97316', '#ef4444'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 11 } } }
+                    }
+                }
             });
+        }
+
+        function renderTacticsChart() {
+            const ctx = document.getElementById('tacticsChart').getContext('2d');
+            if (tacticsChartInstance) tacticsChartInstance.destroy();
+
+            tacticsChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Timestomping', 'Metadata Wiping', 'File Wiping', 'Log Deletion', 'Steganography Overlay', 'High Entropy'],
+                    datasets: [{
+                        label: 'Detected Instances',
+                        data: [4, 7, 3, 2, 5, 8],
+                        backgroundColor: 'rgba(6, 182, 212, 0.6)',
+                        borderColor: '#06b6d4',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } },
+                        y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        function renderRecentHistoryTable(items) {
+            const tbody = document.getElementById('recentHistoryTable');
+            if (!items || items.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-slate-500 font-sans">No recent file analyses recorded yet.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = items.map(item => `
+                <tr class="hover:bg-slate-900/60 transition">
+                    <td class="py-3 text-slate-200 font-sans font-medium">${item.filename}</td>
+                    <td class="py-3 text-cyan-400 font-bold">${item.risk_score} / 100</td>
+                    <td class="py-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${getSeverityBadgeClass(item.severity)}">${item.severity}</span></td>
+                    <td class="py-3">${item.leak_found ? '<span class="text-red-400 font-bold">LEAK FOUND</span>' : '<span class="text-emerald-400">CLEAN</span>'}</td>
+                    <td class="py-3 text-slate-400 text-[11px]">${item.created_at.split('T')[0] || item.created_at}</td>
+                    <td class="py-3 text-right"><button onclick="viewReportModal('${item.id}')" class="text-xs text-cyan-400 hover:underline">Details</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function getSeverityBadgeClass(severity) {
+            switch (severity) {
+                case 'Critical': return 'bg-red-500/20 text-red-400 border border-red-500/40';
+                case 'High': return 'bg-orange-500/20 text-orange-400 border border-orange-500/40';
+                case 'Medium': return 'bg-amber-500/20 text-amber-400 border border-amber-500/40';
+                default: return 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40';
+            }
+        }
+
+        // File Selection & Upload
+        function triggerFileInput() {
+            document.getElementById('fileInput').click();
+        }
+
+        async function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            document.getElementById('analysisLoader').classList.remove('hidden');
+            document.getElementById('analysisResultsContainer').classList.add('hidden');
+
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('username', currentUser.username);
+
+            try {
+                const res = await fetch('/api/analyze/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                currentAnalysisResult = data;
+                renderAnalysisResults(data);
+                fetchNotifications();
+            } catch (err) {
+                alert('Analysis failed: ' + err);
+            } finally {
+                document.getElementById('analysisLoader').classList.add('hidden');
+                document.getElementById('analysisResultsContainer').classList.remove('hidden');
+            }
+        }
+
+        function renderAnalysisResults(data) {
+            // Score Display
+            document.getElementById('scoreDisplay').innerText = data.risk_score;
+            document.getElementById('severityBadge').innerText = data.severity.toUpperCase();
+            document.getElementById('severityBadge').className = `inline-block mt-2 px-3 py-1 rounded-full text-xs font-bold font-mono ${getSeverityBadgeClass(data.severity)}`;
+            document.getElementById('scoreSubtitle').innerText = data.risk_score >= 50 ? 'High Risk Threat' : 'Integrity Verified';
+
+            // Leak Card
+            const leakCard = document.getElementById('leakCard');
+            const leakTitle = document.getElementById('leakStatusTitle');
+            const leakSource = document.getElementById('leakSourceText');
+            if (data.leak_validation.leak_found) {
+                leakTitle.className = 'text-lg font-bold text-red-500 flex items-center gap-2';
+                leakTitle.innerHTML = `<i data-lucide="skull" class="w-5 h-5"></i> DARK WEB LEAK FOUND`;
+                leakSource.innerText = `Source: ${data.leak_validation.source_name} (${data.leak_validation.category})`;
+                document.getElementById('leakCategory').innerText = data.leak_validation.impact_assessment + ' Impact';
+            } else {
+                leakTitle.className = 'text-lg font-bold text-emerald-400 flex items-center gap-2';
+                leakTitle.innerHTML = `<i data-lucide="shield-check" class="w-5 h-5"></i> NO BREACH MATCH`;
+                leakSource.innerText = 'Checked against 140M+ threat intel breach records.';
+                document.getElementById('leakCategory').innerText = 'Clean Intel DB';
+            }
+            document.getElementById('leakConfidence').innerText = `${data.leak_validation.confidence_score}%`;
+
+            // Entropy & Hashes
+            document.getElementById('entropyScoreVal').innerText = `${data.anti_forensics.entropy} / 8.0`;
+            document.getElementById('hashMd5').innerText = data.hashes.md5;
+            document.getElementById('hashSha256').innerText = data.hashes.sha256;
+
+            // AI Copilot Summary
+            document.getElementById('aiSummaryText').innerText = data.ai_summary.executive_summary;
+            document.getElementById('mitigationList').innerHTML = data.ai_summary.mitigation_playbook.map(m => `<li>${m}</li>`).join('');
+
+            // Findings Table
+            const findingsContainer = document.getElementById('findingsContainer');
+            if (data.anti_forensics.findings && data.anti_forensics.findings.length > 0) {
+                findingsContainer.innerHTML = data.anti_forensics.findings.map(f => `
+                    <div class="p-4 bg-slate-950 rounded-xl border border-slate-800/80 flex items-start justify-between">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-slate-200 text-xs">${f.title}</span>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold ${getSeverityBadgeClass(f.severity)}">${f.severity}</span>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-1 font-sans">${f.description}</p>
+                        </div>
+                        <span class="text-[10px] font-mono text-cyan-400 bg-slate-900 px-2 py-1 rounded border border-slate-800">${f.category}</span>
+                    </div>
+                `).join('');
+            } else {
+                findingsContainer.innerHTML = `<div class="text-xs text-emerald-400 p-4 bg-slate-950 rounded-xl border border-slate-800">No anti-forensics anomalies or timestamp tampering detected.</div>`;
+            }
+
             lucide.createIcons();
         }
 
-        async function launchAssessment() {
-            const targetScope = document.getElementById("targetInput").value;
-            const tenantId = document.getElementById("tenantInput").value;
+        function copyHashes() {
+            if (!currentAnalysisResult) return;
+            const text = `MD5: ${currentAnalysisResult.hashes.md5}\nSHA1: ${currentAnalysisResult.hashes.sha1}\nSHA256: ${currentAnalysisResult.hashes.sha256}`;
+            navigator.clipboard.writeText(text);
+            alert("Cryptographic hashes copied to clipboard!");
+        }
 
-            document.getElementById("launchBtn").disabled = true;
-            document.getElementById("launchBtn").classList.add("opacity-50");
-
-            appendLog(`Initiating scan request for: ${targetScope}`);
+        // Standalone Hash Lookup
+        async function performHashQuery() {
+            const hVal = document.getElementById('hashSearchInput').value.trim();
+            if (!hVal) return;
 
             try {
-                const res = await fetch("/api/scans/launch", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ target_scope: targetScope, tenant_id: tenantId })
+                const res = await fetch('/api/analyze/hash', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ hash_value: hVal })
                 });
                 const data = await res.json();
-                currentScanId = data.scan_id;
 
-                document.getElementById("scanIdDisplay").innerText = currentScanId;
-                document.getElementById("scanStatusBadge").innerText = "In-Progress";
+                const box = document.getElementById('hashQueryResult');
+                box.classList.remove('hidden');
 
-                // Enable abort kill-switch
-                const abortBtn = document.getElementById("abortBtn");
-                abortBtn.disabled = false;
-                abortBtn.classList.remove("opacity-50", "cursor-not-allowed");
+                const badge = document.getElementById('lookupStatusBadge');
+                if (data.leak_found) {
+                    badge.className = 'text-xs px-3 py-1 rounded-full font-mono font-bold bg-red-500/20 text-red-400 border border-red-500/40';
+                    badge.innerText = 'LEAK FOUND';
+                } else {
+                    badge.className = 'text-xs px-3 py-1 rounded-full font-mono font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40';
+                    badge.innerText = 'NOT FOUND';
+                }
 
-                // Connect WebSocket
-                connectWebSocket(currentScanId);
-
+                document.getElementById('lookupSource').innerText = data.source_name;
+                document.getElementById('lookupCategory').innerText = data.category;
+                document.getElementById('lookupDate').innerText = data.date_detected;
+                document.getElementById('lookupConfidence').innerText = `${data.confidence_score}%`;
+                document.getElementById('lookupImpact').innerText = data.impact_assessment;
+                document.getElementById('lookupDesc').innerText = data.description;
             } catch (err) {
-                appendLog(`Failed to launch scan: ${err}`, "ERROR");
-                document.getElementById("launchBtn").disabled = false;
-                document.getElementById("launchBtn").classList.remove("opacity-50");
+                alert("Lookup failed: " + err);
             }
         }
 
-        async function abortAssessment() {
-            if (!currentScanId) return;
+        // Search & History Reports
+        async function loadReportsHistory() {
+            try {
+                const res = await fetch('/api/reports');
+                const data = await res.json();
+                allReportsCache = data;
+                renderHistoryTable(data);
+            } catch (err) {
+                console.error("Failed to load reports:", err);
+            }
+        }
 
-            appendLog("TRIGGERING EMERGENCY STOP (KILL-SWITCH)...", "WARNING");
+        function filterReports() {
+            const q = document.getElementById('searchInput').value.toLowerCase();
+            const sev = document.getElementById('severityFilter').value;
+            const leak = document.getElementById('leakFilter').value;
+
+            let filtered = allReportsCache.filter(r => {
+                const matchQ = r.filename.toLowerCase().includes(q) || r.sha256.toLowerCase().includes(q);
+                const matchSev = (sev === 'All') || (r.severity === sev);
+                const matchLeak = (leak === 'All') || (leak === 'Leaked' && r.leak_found) || (leak === 'Clean' && !r.leak_found);
+                return matchQ && matchSev && matchLeak;
+            });
+            renderHistoryTable(filtered);
+        }
+
+        function renderHistoryTable(items) {
+            const tbody = document.getElementById('historyTableBody');
+            if (!items || items.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-6 text-slate-500">No matching analysis reports found.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = items.map(r => `
+                <tr class="hover:bg-slate-900/60 transition">
+                    <td class="py-3 text-cyan-400">${r.id}</td>
+                    <td class="py-3 text-slate-200 font-sans font-medium">${r.filename}</td>
+                    <td class="py-3 text-slate-400 text-[11px] font-mono">${r.sha256.substring(0, 16)}...</td>
+                    <td class="py-3 text-cyan-300 font-bold">${r.overall_risk_score}</td>
+                    <td class="py-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${getSeverityBadgeClass(r.severity)}">${r.severity}</span></td>
+                    <td class="py-3">${r.leak_found ? '<span class="text-red-400 font-bold">LEAKED</span>' : '<span class="text-emerald-400">CLEAN</span>'}</td>
+                    <td class="py-3 text-right space-x-2">
+                        <button onclick="viewReportModal('${r.id}')" class="text-xs text-cyan-400 hover:underline">View</button>
+                        <a href="/api/reports/${r.id}/export/pdf" target="_blank" class="text-xs text-blue-400 hover:underline">PDF</a>
+                        <a href="/api/reports/${r.id}/export/csv" class="text-xs text-emerald-400 hover:underline">CSV</a>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function viewReportModal(reportId) {
+            try {
+                const res = await fetch(`/api/reports/${reportId}`);
+                const r = await res.json();
+
+                document.getElementById('modalFilename').innerText = r.filename;
+                document.getElementById('modalReportId').innerText = `ID: ${r.id} • Date: ${r.created_at}`;
+
+                const content = document.getElementById('modalReportContent');
+                content.innerHTML = `
+                    <div class="grid grid-cols-2 gap-3 bg-slate-950 p-4 rounded-xl border border-slate-800 font-mono">
+                        <div><span class="text-slate-500">Risk Score:</span> <span class="text-cyan-400 font-bold">${r.overall_risk_score} / 100</span></div>
+                        <div><span class="text-slate-500">Severity:</span> <span class="font-bold">${r.severity}</span></div>
+                        <div><span class="text-slate-500">MD5:</span> <span class="text-slate-300">${r.hashes.md5}</span></div>
+                        <div><span class="text-slate-500">SHA-256:</span> <span class="text-slate-300 truncate">${r.hashes.sha256}</span></div>
+                    </div>
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                        <h4 class="font-bold text-slate-300 mb-1">AI Executive Summary</h4>
+                        <p class="text-slate-400 text-xs font-sans">${r.ai_summary.executive_summary || 'N/A'}</p>
+                    </div>
+                    <div class="flex justify-end gap-3 pt-2">
+                        <a href="/api/reports/${r.id}/export/pdf" target="_blank" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-xl font-bold text-xs">Print / PDF Report</a>
+                        <a href="/api/reports/${r.id}/export/csv" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-4 py-2 rounded-xl text-xs">Export CSV</a>
+                    </div>
+                `;
+
+                document.getElementById('reportModal').classList.remove('hidden');
+            } catch (err) {
+                alert("Failed to fetch report details.");
+            }
+        }
+
+        function closeReportModal() {
+            document.getElementById('reportModal').classList.add('hidden');
+        }
+
+        // Admin Panel Data Loading
+        async function loadAdminData() {
+            loadAdminUsers();
+            loadAdminLogs();
+        }
+
+        async function loadAdminUsers() {
+            try {
+                const res = await fetch('/api/admin/users');
+                const users = await res.json();
+
+                const tbody = document.getElementById('adminUsersTable');
+                tbody.innerHTML = users.map(u => `
+                    <tr>
+                        <td class="py-2.5 font-bold text-slate-200">${u.username}</td>
+                        <td class="py-2.5 text-slate-400">${u.email}</td>
+                        <td class="py-2.5"><span class="px-2 py-0.5 bg-slate-900 text-cyan-400 border border-slate-800 rounded text-[11px]">${u.role}</span></td>
+                        <td class="py-2.5 text-right">
+                            <select onchange="changeUserRole('${u.id}', this.value)" class="bg-slate-950 border border-slate-800 rounded px-2 py-1 text-slate-300">
+                                <option value="Admin" ${u.role==='Admin'?'selected':''}>Admin</option>
+                                <option value="Analyst" ${u.role==='Analyst'?'selected':''}>Analyst</option>
+                                <option value="Viewer" ${u.role==='Viewer'?'selected':''}>Viewer</option>
+                            </select>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                console.error("Failed to load users:", err);
+            }
+        }
+
+        async function changeUserRole(userId, newRole) {
+            try {
+                await fetch(`/api/admin/users/${userId}/role`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ role: newRole })
+                });
+                alert(`User role updated to ${newRole}`);
+            } catch (err) {
+                alert("Failed to update role");
+            }
+        }
+
+        async function addThreatIntelHash() {
+            const hashVal = document.getElementById('intelHashInput').value.trim();
+            const source = document.getElementById('intelSourceInput').value.trim();
+            const cat = document.getElementById('intelCategoryInput').value.trim();
+
+            if (!hashVal) return alert("Please input a valid hash value");
 
             try {
-                const res = await fetch(`/api/scans/${currentScanId}/abort`, { method: "POST" });
-                const data = await res.json();
-                appendLog(`Abort signal response: ${data.message}`, "WARNING");
-                document.getElementById("scanStatusBadge").innerText = "Aborted";
-                document.getElementById("abortBtn").disabled = true;
-                document.getElementById("abortBtn").classList.add("opacity-50", "cursor-not-allowed");
+                const res = await fetch('/api/admin/intel', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        hash_value: hashVal,
+                        source_name: source,
+                        category: cat,
+                        date_detected: new Date().toISOString().split('T')[0]
+                    })
+                });
+                if (res.ok) {
+                    alert("Threat Intelligence IOC Hash Added!");
+                    document.getElementById('intelHashInput').value = "";
+                } else {
+                    const data = await res.json();
+                    alert(data.detail || "Failed to add hash");
+                }
             } catch (err) {
-                appendLog(`Error sending abort signal: ${err}`, "ERROR");
+                alert("Error adding hash: " + err);
             }
         }
 
-        function connectWebSocket(scanId) {
-            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-            ws = new WebSocket(`${protocol}//${window.location.host}/ws/scans/${scanId}`);
+        async function loadAdminLogs() {
+            try {
+                const res = await fetch('/api/admin/logs');
+                const logs = await res.json();
 
-            ws.onopen = () => {
-                appendLog(`WebSocket telemetry stream connected for scan: ${scanId}`);
-            };
-
-            ws.onmessage = (event) => {
-                const data = JSON.parse(event.data);
-                if (data.type === 'LOG_ENTRY') {
-                    appendLog(data.log.message, data.log.level);
-                } else if (data.type === 'NODE_UPDATE') {
-                    nodeStateMap[data.node.id] = data.node;
-                    renderNodes();
-                } else if (data.type === 'SCAN_STATUS') {
-                    document.getElementById("scanStatusBadge").innerText = data.status;
-                    if (data.status === 'Completed' || data.status === 'Aborted') {
-                        document.getElementById("launchBtn").disabled = false;
-                        document.getElementById("launchBtn").classList.remove("opacity-50");
-                        document.getElementById("abortBtn").disabled = true;
-                        document.getElementById("abortBtn").classList.add("opacity-50", "cursor-not-allowed");
-                    }
-                }
-            };
-
-            ws.onclose = () => {
-                appendLog("WebSocket connection closed.");
-            };
+                const container = document.getElementById('adminLogsContainer');
+                container.innerHTML = logs.map(l => `
+                    <div class="flex gap-2">
+                        <span class="text-slate-600">[${l.timestamp.split('T')[1] || ''}]</span>
+                        <span class="text-cyan-400 font-bold">[${l.action}]</span>
+                        <span class="text-slate-300">${l.message}</span>
+                    </div>
+                `).join('');
+            } catch (err) {
+                console.error("Failed to load logs:", err);
+            }
         }
+
+        // Notification System
+        async function fetchNotifications() {
+            try {
+                const res = await fetch(`/api/notifications?username=${currentUser.username}`);
+                const notifs = await res.json();
+
+                const badge = document.getElementById('notifBadge');
+                const badgeDot = document.getElementById('notifBadgeDot');
+                const unread = notifs.filter(n => !n.is_read);
+
+                if (unread.length > 0) {
+                    badge.classList.remove('hidden');
+                    badgeDot.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                    badgeDot.classList.add('hidden');
+                }
+
+                const list = document.getElementById('notifList');
+                if (notifs.length === 0) {
+                    list.innerHTML = `<div class="text-slate-500 text-center py-4">No recent security alerts.</div>`;
+                } else {
+                    list.innerHTML = notifs.map(n => `
+                        <div class="p-2.5 bg-slate-900 rounded-lg border border-slate-800">
+                            <div class="font-bold text-red-400 text-xs">${n.title}</div>
+                            <p class="text-[11px] text-slate-300 mt-0.5">${n.message}</p>
+                        </div>
+                    `).join('');
+                }
+            } catch (err) {
+                console.error("Notifications error:", err);
+            }
+        }
+
+        function toggleNotificationsModal() {
+            document.getElementById('notifDropdown').classList.toggle('hidden');
+        }
+
+        // Auth Modal Controls
+        function openAuthModal() {
+            document.getElementById('authModal').classList.remove('hidden');
+        }
+
+        function closeAuthModal() {
+            document.getElementById('authModal').classList.add('hidden');
+        }
+
+        async function performLogin() {
+            const u = document.getElementById('loginUsername').value;
+            const p = document.getElementById('loginPassword').value;
+
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: u, password: p })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    currentUser = data.user;
+                    document.getElementById('usernameDisplay').innerText = currentUser.username;
+                    document.getElementById('userRoleLabel').innerText = currentUser.role;
+                    closeAuthModal();
+                    alert(`Welcome, ${currentUser.full_name || currentUser.username} (${currentUser.role})!`);
+                } else {
+                    alert("Invalid credentials.");
+                }
+            } catch (err) {
+                alert("Login failed: " + err);
+            }
+        }
+
+        // Initial Load Setup
+        window.addEventListener('DOMContentLoaded', () => {
+            loadDashboardStats();
+            fetchNotifications();
+        });
     </script>
 </body>
 </html>
